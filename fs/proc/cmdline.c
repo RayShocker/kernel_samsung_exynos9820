@@ -4,6 +4,11 @@
 #include <linux/proc_fs.h>
 #include <linux/seq_file.h>
 #include <asm/setup.h>
+#ifdef CONFIG_PROC_SPOOF_CMDLINE
+#include <linux/sched.h>
+#include <linux/security.h>
+#include <linux/string.h>
+#endif
 
 enum {
 	FLAG_DELETE = 0,
@@ -16,10 +21,43 @@ static char new_command_line[COMMAND_LINE_SIZE];
 extern int susfs_spoof_cmdline_or_bootconfig(struct seq_file *m);
 #endif
 
+#ifdef CONFIG_PROC_SPOOF_CMDLINE
+/*
+ * Android 10 first-stage init treats the device as unlocked only when
+ * androidboot.verifiedbootstate=orange; with the spoofed value it rejects
+ * the vbmeta and cannot mount /product (boot loop). Show pid 1 the real
+ * command line while it still runs in the initial "kernel" SELinux context
+ * (first stage, before the policy is loaded). Second-stage init and every
+ * other process see the spoofed command line.
+ */
+static bool cmdline_show_real(void)
+{
+	u32 secid = 0, len = 0;
+	char *ctx = NULL;
+	bool real;
+
+	if (!is_global_init(current))
+		return false;
+	security_task_getsecid(current, &secid);
+	if (security_secid_to_secctx(secid, &ctx, &len) || !ctx)
+		return true;
+	real = !strcmp(ctx, "kernel");
+	security_release_secctx(ctx, len);
+	return real;
+}
+#endif
+
 static int cmdline_proc_show(struct seq_file *m, void *v)
 {
 #ifdef CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG
 	if (!susfs_spoof_cmdline_or_bootconfig(m)) {
+		seq_putc(m, '\n');
+		return 0;
+	}
+#endif
+#ifdef CONFIG_PROC_SPOOF_CMDLINE
+	if (cmdline_show_real()) {
+		seq_puts(m, saved_command_line);
 		seq_putc(m, '\n');
 		return 0;
 	}
