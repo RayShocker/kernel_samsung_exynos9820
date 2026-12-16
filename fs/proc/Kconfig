@@ -117,3 +117,12 @@ config PROC_SPOOF_CMDLINE
 	default n
 	help
 	For Play Integrity API / SafetyNet attestation
+
+config PROC_SPOOF_CMDLINE_RUST
+	bool "Rust implementation of the cmdline flag replacement"
+	depends on PROC_SPOOF_CMDLINE && ARM64
+	default n
+	help
+	  Use rycmdline_replace_flag() from rust/rycmdline instead of the C
+	  process_flag() in fs/proc/cmdline.c. Needs cargo and rustc with the
+	  aarch64-unknown-none-softfloat target and the rust-src component.

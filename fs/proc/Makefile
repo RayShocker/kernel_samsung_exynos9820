@@ -35,4 +35,23 @@ proc-$(CONFIG_PROC_VMCORE)	+= vmcore.o
 proc-$(CONFIG_PRINTK)	+= kmsg.o
 proc-$(CONFIG_PROC_PAGE_MONITOR)	+= page.o
 proc-$(CONFIG_PROC_AVC) += proc_avc.o
+proc-$(CONFIG_PROC_SPOOF_CMDLINE_RUST)	+= rycmdline_rust.o
+
+RYCMDLINE_SRC	:= $(srctree)/rust/rycmdline
+RYCMDLINE_TGT	:= aarch64-unknown-none-softfloat
+RYCMDLINE_OUT	:= $(abspath $(objtree)/rust/rycmdline-target)
+targets		+= rycmdline_rust.o
+
+quiet_cmd_rycmdline = CARGO   $@
+      cmd_rycmdline = \
+	RUSTC_BOOTSTRAP=1 RUSTFLAGS="-Zfixed-x18" CARGO_TARGET_DIR=$(RYCMDLINE_OUT) \
+	cargo build --quiet --release --manifest-path $(RYCMDLINE_SRC)/Cargo.toml \
+		--target $(RYCMDLINE_TGT) -Zbuild-std=core && \
+	$(LD) -r -u rycmdline_replace_flag -o $@ \
+		$(RYCMDLINE_OUT)/$(RYCMDLINE_TGT)/release/librycmdline.a && \
+	$(OBJCOPY) --keep-global-symbol=rycmdline_replace_flag $@
+
+$(obj)/rycmdline_rust.o: $(RYCMDLINE_SRC)/Cargo.toml $(RYCMDLINE_SRC)/Cargo.lock \
+		$(RYCMDLINE_SRC)/src/lib.rs FORCE
+	$(call if_changed,rycmdline)
 

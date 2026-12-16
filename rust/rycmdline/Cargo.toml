@@ -1,0 +1,19 @@
+[package]
+name = "rycmdline"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-2.0-only"
+publish = false
+
+[lib]
+crate-type = ["rlib", "staticlib"]
+doctest = false
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+opt-level = 2
+codegen-units = 1
+debug = false
