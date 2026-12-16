@@ -98,9 +98,9 @@ static int exynos_ehld_start_cpu(unsigned int cpu)
 		event = perf_event_create_kernel_counter(&exynos_ehld_attr, cpu, NULL,
 							 exynos_ehld_callback, NULL);
 		if (IS_ERR(event)) {
-			ehld_printk(0, "@%s: cpu%d event make failed err:%d\n",
+			ehld_printk(1, "@%s: cpu%d event make failed err:%d\n",
 							__func__, cpu, (long)event);
-			return PTR_ERR(event);
+			return 0;
 		} else {
 			ehld_printk(0, "@%s: cpu%d event make success\n", __func__, cpu);
 		}
