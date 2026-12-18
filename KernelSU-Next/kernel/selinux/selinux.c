@@ -163,6 +163,21 @@ static void __security_release_secctx(struct lsm_context *cp)
 void cache_sid(void)
 {
     int err;
+    u32 sid = 0;
+
+    /*
+     * Before the SELinux policy is loaded, security_secctx_to_secid()
+     * succeeds for any context and returns the initial kernel SID (1).
+     * Caching that would make every kernel-context task (first-stage init,
+     * kernel threads) match the su, zygote, init and adbd domains. Keep the
+     * string fallback until the policy is loaded; the second call (after
+     * the second-stage init exec) caches the real SIDs.
+     */
+    if (!security_secctx_to_secid(KERNEL_SU_CONTEXT, strlen(KERNEL_SU_CONTEXT),
+                                  &sid) && sid == 1) {
+        pr_info("SELinux policy not loaded yet, SIDs not cached\n");
+        return;
+    }
 
     err = security_secctx_to_secid(KERNEL_SU_CONTEXT, strlen(KERNEL_SU_CONTEXT),
                                    &cached_su_sid);
