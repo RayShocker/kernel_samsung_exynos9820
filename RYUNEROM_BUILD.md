@@ -87,6 +87,25 @@ image; the header `id` field of the release image was not recomputed when its ke
 `dtb.img` and `dtbo.img` of RYuneROM are not built from this repository: they are the S10's own (the vibrator driver falls back to the
 `haptic,period` value of the stock DTBO, commit `65eda05`).
 
+## 5. Branch `o2.5` (Project O2.5)
+
+Branch `o2.5` is the kernel of Project O2.5 (One UI 2.5, Android 10, on the same phone; https://github.com/RayShocker/Project-O2.5,
+patch P18). The steps above apply, with these differences:
+
+- Configuration: `yurom/configs/SM-G973F_O25.config` instead of `SM-G973F.config`, with `arch/arm64/configs/ksu.config` merged on top
+  the same way. It sets `CONFIG_LOCALVERSION="-RayCore-KRNL-v2.0-O2.5"`, `CONFIG_RT_GROUP_SCHED=y`,
+  `# CONFIG_ANDROID_BINDERFS is not set` and `CONFIG_PROC_SPOOF_CMDLINE_RUST=y`.
+- Rust: with `CONFIG_PROC_SPOOF_CMDLINE_RUST=y` the command line flag replacement is `rust/rycmdline`, built by `fs/proc/Makefile`.
+  It needs `cargo` and `rustc` on `PATH` (built with `rustc` 1.99.1 through `rustup`) and the `rust-src` component:
+
+  ```sh
+  rustup component add rust-src
+  ```
+
+  The Makefile calls `cargo` itself (`aarch64-unknown-none-softfloat`, `-Zbuild-std=core`, `-Zfixed-x18`, `RUSTC_BOOTSTRAP=1`);
+  nothing has to be passed on the `make` line.
+- `boot.img`: the `Image` goes into the Project O2.5 boot image (P18), not into the RYuneROM v16 header of section 4.
+
 ## Licenses of the parts
 
 - The kernel: GPL-2.0 (see `COPYING`), based on Samsung's Exynos 9820 kernel source, via the YuROM Ultra kernel.
