@@ -305,6 +305,15 @@ static int freqvar_boost_init(struct device_node *dn, const struct cpumask *mask
 	if (ret)
 		goto fail_init;
 
+#ifdef CONFIG_FREQVAR_BOOST_FLAT
+	{
+		struct freqvar_table *pos;
+
+		for (pos = boost->table; pos->frequency != CPUFREQ_TABLE_END; pos++)
+			pos->value = 100;
+	}
+#endif
+
 	for_each_cpu(cpu, mask)
 		per_cpu(freqvar_boost, cpu) = boost;
 

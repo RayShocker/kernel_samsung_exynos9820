@@ -218,6 +218,17 @@ config FREQVAR_TUNE
 
 	  Say N if unsure.
 
+config FREQVAR_BOOST_FLAT
+	bool "Flat freqvar boost table (ratio 100 at every frequency)"
+	depends on FREQVAR_TUNE
+	help
+	  Ignore the boost_table of the device tree and start with ratio 100
+	  at every frequency, so schedutil uses the plain utilization also at
+	  low frequencies. The table can still be changed at run time in
+	  /sys/devices/system/cpu/cpufreq/policy*/schedutil/freqvar_boost.
+
+	  Say N if unsure.
+
 comment "CPU frequency scaling drivers"
 
 config CPUFREQ_DT
