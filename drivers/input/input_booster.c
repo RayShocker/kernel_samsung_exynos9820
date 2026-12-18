@@ -653,7 +653,7 @@ void input_booster_init(void)
 			if (is_exist_inputbooster_size && inputbooster_size) {
 				inputbooster_size = inputbooster_size / sizeof(u32);
 			}
-			pr_info(ITAG" inputbooster_size : %d", inputbooster_size);
+			pr_debug(ITAG" inputbooster_size : %d\n", inputbooster_size);
 
 			if (inputbooster_size != 2)
 				return; // error
@@ -662,13 +662,13 @@ void input_booster_init(void)
 				if (res_type == IB_HEAD) {
 					of_property_read_u32_index(child_resource_node, "resource,value",
 						res_type, &ib_dt->res[resource_node_index].head_value);
-					pr_info(ITAG"res[%d]->values[%d] : %d", resource_node_index,
+					pr_debug(ITAG"res[%d]->values[%d] : %d\n", resource_node_index,
 						res_type, ib_dt->res[resource_node_index].head_value);
 				}
 				else if (res_type == IB_TAIL) {
 					of_property_read_u32_index(child_resource_node, "resource,value",
 						res_type, &ib_dt->res[resource_node_index].tail_value);
-					pr_info(ITAG"res[%d]->values[%d] : %d", resource_node_index,
+					pr_debug(ITAG"res[%d]->values[%d] : %d\n", resource_node_index,
 						res_type, ib_dt->res[resource_node_index].tail_value);
 				}
 			}
