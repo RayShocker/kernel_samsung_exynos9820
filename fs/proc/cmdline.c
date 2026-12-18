@@ -80,6 +80,18 @@ static const struct file_operations cmdline_proc_fops = {
 };
 
 #ifdef CONFIG_PROC_SPOOF_CMDLINE
+#ifdef CONFIG_PROC_SPOOF_CMDLINE_RUST
+int rycmdline_replace_flag(char *buf, size_t size, const char *flag,
+			   const char *val);
+
+static int process_flag(int replace, const char *flag, const char *new_var)
+{
+	if (!replace || !new_var)
+		return 0;
+	return rycmdline_replace_flag(new_command_line, COMMAND_LINE_SIZE,
+				      flag, new_var);
+}
+#else
 static int process_flag(int replace, const char *flag, const char *new_var)
 {
 	char *start_flag, *end_flag, *next_flag;
@@ -140,6 +152,7 @@ static int process_flag(int replace, const char *flag, const char *new_var)
 
 	return ret;
 }
+#endif
 #endif
 
 static int __init proc_cmdline_init(void)
