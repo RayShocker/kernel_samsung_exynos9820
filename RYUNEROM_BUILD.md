@@ -9,11 +9,14 @@ RayCore-KRNL v2.0 with KernelSU-Next (v3.4.0) and SUSFS, branch `ryunerom-oneui5
 
 ## 1. Toolchain
 
-The compiler in this repository: `toolchain/clang-r547379` (LLVM, integrated assembler).
+The compiler is the AOSP prebuilt `clang-r547379` (LLVM, integrated assembler): folder `clang-r547379` of the AOSP repository
+`platform/prebuilts/clang/host/linux-x86`. It is not part of this repository: `toolchain/` is in `.gitignore`, only
+`toolchain/mkbootimg` and `toolchain/mkdtimg` are committed. `clang --version` of the build:
+`Android (13174946, +pgo, +bolt, +lto, +mlgo, based on r547379) clang version 20.0.0`.
 
 ```sh
 cd <this repository>
-export PATH=$PWD/toolchain/clang-r547379/bin:$PATH
+export PATH=/path/to/clang-r547379/bin:$PATH
 OUT=../ryunerom-kernel-out          # any empty folder outside the source tree
 mkdir -p "$OUT"
 ```
