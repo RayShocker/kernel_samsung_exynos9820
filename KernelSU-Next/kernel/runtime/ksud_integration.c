@@ -175,7 +175,7 @@ bool ksu_init_rc_hook __read_mostly = true;
 
 // These are referenced directly from patched kernel sources (manual hook
 // integration points), so they must exist in every build configuration
-bool __maybe_unused ksu_vfs_read_hook = true;
+bool __maybe_unused ksu_vfs_read_hook __read_mostly = true;
 bool ksu_input_hook __read_mostly = true;
 bool ksu_execveat_hook __read_mostly = true;
 
@@ -1033,6 +1033,8 @@ void ksu_handle_fstat64_ret(unsigned long *fd, struct stat64 __user **statbuf_pt
 
 void stop_init_rc_hook()
 {
+	// the manual call in fs/read_write.c is gated by this flag
+	ksu_vfs_read_hook = false;
 #ifdef KSU_KPROBES_HOOK
 	bool ret = schedule_work(&stop_init_rc_hook_work);
     pr_info("unregister init_rc_hook kprobe: %d!\n", ret);
