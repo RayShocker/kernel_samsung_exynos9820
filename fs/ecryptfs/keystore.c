@@ -30,6 +30,7 @@
 #include <linux/string.h>
 #include <linux/pagemap.h>
 #include <linux/key.h>
+#include <linux/keyctl.h>
 #include <linux/random.h>
 #include <linux/scatterlist.h>
 #include <linux/slab.h>
@@ -1707,6 +1708,33 @@ out:
 	return rc;
 }
 
+/*
+ * Android 10 vold (Knox epmd) adds the auth token to the caller's user
+ * keyring. Android processes keep init's anonymous session keyring, which
+ * does not link the user keyring, so request_key() cannot reach the token.
+ * Search the caller's user keyring as well.
+ */
+static struct key *ecryptfs_user_keyring_key(char *sig, struct key *err)
+{
+	key_ref_t ring, ref;
+	struct key *ses;
+
+	if (PTR_ERR(err) != -ENOKEY)
+		return err;
+	ring = lookup_user_key(KEY_SPEC_USER_KEYRING, 0, KEY_NEED_SEARCH);
+	if (IS_ERR(ring))
+		return err;
+	ref = keyring_search(ring, &key_type_user, sig);
+	rcu_read_lock();
+	ses = rcu_dereference(current_cred()->session_keyring);
+	pr_info_once("eCryptfs: auth token %s %sfound in user keyring %08x (session keyring %08x)\n",
+		     sig, IS_ERR(ref) ? "not " : "",
+		     key_serial(key_ref_to_ptr(ring)), ses ? key_serial(ses) : 0);
+	rcu_read_unlock();
+	key_ref_put(ring);
+	return IS_ERR(ref) ? err : key_ref_to_ptr(ref);
+}
+
 int ecryptfs_keyring_auth_tok_for_sig(struct key **auth_tok_key,
 				      struct ecryptfs_auth_tok **auth_tok,
 				      char *sig)
@@ -1714,6 +1742,8 @@ int ecryptfs_keyring_auth_tok_for_sig(struct key **auth_tok_key,
 	int rc = 0;
 
 	(*auth_tok_key) = request_key(&key_type_user, sig, NULL);
+	if (IS_ERR(*auth_tok_key))
+		(*auth_tok_key) = ecryptfs_user_keyring_key(sig, *auth_tok_key);
 	if (!(*auth_tok_key) || IS_ERR(*auth_tok_key)) {
 		(*auth_tok_key) = ecryptfs_get_encrypted_key(sig);
 		if (!(*auth_tok_key) || IS_ERR(*auth_tok_key)) {
